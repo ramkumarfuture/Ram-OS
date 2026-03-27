@@ -1,5 +1,5 @@
 const CACHE = 'ram-os-v1';
-const ASSETS = ['/', '/index.html'];
+const ASSETS = ['/Ram-OS/', '/Ram-OS/index.html'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)));
   self.skipWaiting();
