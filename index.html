@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ram OS">
+<meta name="theme-color" content="#080C10">
+<title>Ram OS — Dr Ram Kumar</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080C10; --bg2:#0D1117; --bg3:#161B22; --bg4:#1C2128; --bg5:#21262D;
+  --border:rgba(48,54,61,0.8); --border2:rgba(48,54,61,1); --border-hi:rgba(56,139,253,0.4);
+  --text:#E6EDF3; --text2:#8B949E; --text3:#484F58; --text4:#30363D;
+  --blue:#58A6FF; --blue-dim:rgba(88,166,255,0.1); --blue-glow:rgba(88,166,255,0.15);
+  --green:#3FB950; --green-dim:rgba(63,185,80,0.1);
+  --amber:#D29922; --amber-dim:rgba(210,153,34,0.1);
+  --red:#F85149; --red-dim:rgba(248,81,73,0.1);
+  --purple:#A5A0FF; --purple-dim:rgba(165,160,255,0.1);
+  --teal:#39D3BB; --teal-dim:rgba(57,211,187,0.1);
+  --safe-top:env(safe-area-inset-top,0px);
+  --safe-bot:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;line-height:1.5;overflow:hidden}
+
+/* ── LAYOUT ── */
+#shell{display:flex;height:100vh;height:100dvh}
+#sidebar{width:220px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;transition:transform 0.25s}
+#main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+#topbar{background:var(--bg2);border-bottom:1px solid var(--border);padding:12px 20px;padding-top:calc(12px + var(--safe-top));display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+#content{flex:1;overflow-y:auto;padding:24px;padding-bottom:calc(24px + var(--safe-bot))}
+
+/* ── SIDEBAR ── */
+#sidebar-header{padding:20px 16px 12px;padding-top:calc(20px + var(--safe-top));border-bottom:1px solid var(--border)}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{width:32px;height:32px;background:var(--blue-dim);border:1px solid var(--border-hi);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.brand-icon svg{width:16px;height:16px;stroke:var(--blue);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.brand-name{font-size:13px;font-weight:600;color:var(--text)}
+.brand-sub{font-size:10px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:1px}
+#nav-list{flex:1;padding:8px 8px;overflow-y:auto}
+.nav-group-label{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;padding:12px 8px 4px;font-family:'JetBrains Mono',monospace}
+.nav-item{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:6px;cursor:pointer;transition:all 0.15s;color:var(--text2);font-size:13px;margin-bottom:1px;border:1px solid transparent}
+.nav-item:hover{background:var(--bg4);color:var(--text)}
+.nav-item.active{background:var(--blue-dim);color:var(--blue);border-color:var(--border-hi)}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav-badge{margin-left:auto;font-size:10px;font-family:'JetBrains Mono',monospace;background:var(--bg5);border:1px solid var(--border2);border-radius:10px;padding:1px 6px;color:var(--text3)}
+#sidebar-footer{padding:12px 16px;padding-bottom:calc(12px + var(--safe-bot));border-top:1px solid var(--border)}
+.sync-row{display:flex;align-items:center;justify-content:space-between}
+.sync-label{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace}
+.sync-btn{font-size:11px;color:var(--blue);cursor:pointer;font-family:'JetBrains Mono',monospace;background:none;border:none;padding:0}
+.sync-btn:hover{text-decoration:underline}
+
+/* ── TOPBAR ── */
+.topbar-title{font-size:14px;font-weight:600;color:var(--text)}
+.topbar-meta{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-top:2px}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.hamburger{display:none;flex-direction:column;gap:4px;cursor:pointer;padding:4px}
+.hamburger span{width:18px;height:1.5px;background:var(--text2);border-radius:2px}
+.pill{font-size:10px;font-family:'JetBrains Mono',monospace;padding:3px 10px;border-radius:12px;border:1px solid;cursor:pointer;transition:all 0.15s}
+.pill-blue{border-color:var(--border-hi);color:var(--blue);background:var(--blue-dim)}
+.pill-green{border-color:rgba(63,185,80,0.4);color:var(--green);background:var(--green-dim)}
+
+/* ── VIEWS ── */
+.view{display:none;animation:fadein 0.2s ease}
+.view.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── TYPOGRAPHY ── */
+.page-title{font-size:22px;font-weight:600;color:var(--text);margin-bottom:4px;letter-spacing:-0.3px}
+.page-sub{font-size:12px;color:var(--text3);font-family:'JetBrains Mono',monospace;margin-bottom:20px}
+.sec-label{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin:20px 0 10px;font-family:'JetBrains Mono',monospace}
+.sec-label:first-child{margin-top:0}
+
+/* ── CARDS ── */
+.card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:10px}
+.card-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px}
+.card-body{font-size:12px;color:var(--text2);line-height:1.7}
+.card.hi-blue{border-color:var(--border-hi);background:var(--blue-glow)}
+.card.hi-green{border-color:rgba(63,185,80,0.3);background:var(--green-dim)}
+.card.hi-amber{border-color:rgba(210,153,34,0.3);background:var(--amber-dim)}
+.card.hi-red{border-color:rgba(248,81,73,0.3);background:var(--red-dim)}
+
+/* ── STAT CARDS ── */
+.stat-grid{display:grid;gap:10px;margin-bottom:10px}
+.stat-grid.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat-grid.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stat-grid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stat{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.stat-val{font-size:26px;font-weight:600;color:var(--text);font-family:'JetBrains Mono',monospace;line-height:1}
+.stat-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-top:6px;font-family:'JetBrains Mono',monospace}
+.stat-trend{font-size:11px;margin-top:4px;font-family:'JetBrains Mono',monospace}
+.stat-trend.up{color:var(--green)}.stat-trend.down{color:var(--red)}.stat-trend.flat{color:var(--text3)}
+
+/* ── PROGRESS ── */
+.prog-row{margin-bottom:12px}
+.prog-label{display:flex;justify-content:space-between;margin-bottom:5px}
+.prog-name{font-size:12px;font-weight:500;color:var(--text)}
+.prog-val{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace}
+.prog-track{height:4px;background:var(--bg5);border-radius:2px;overflow:hidden}
+.prog-fill{height:100%;border-radius:2px;transition:width 0.6s ease}
+
+/* ── TABLES ── */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{text-align:left;padding:8px 12px;color:var(--text3);font-weight:500;font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;border-bottom:1px solid var(--border);background:var(--bg4)}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text2);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl tr:hover td{background:var(--bg4)}
+.tbl td:first-child{color:var(--text);font-weight:500}
+
+/* ── CHECKLIST ── */
+.chk-item{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.chk-item:last-child{border-bottom:none}
+.chk-item label{display:flex;align-items:flex-start;gap:12px;cursor:pointer;width:100%}
+.chk-item input[type=checkbox]{width:15px;height:15px;accent-color:var(--blue);flex-shrink:0;margin-top:1px;cursor:pointer}
+.chk-text{font-size:13px;color:var(--text2);line-height:1.5}
+.chk-score{margin-top:10px;padding:8px 12px;background:var(--bg4);border-radius:6px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--blue)}
+
+/* ── PHASES ── */
+.phase{background:var(--bg3);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.phase-hd{padding:14px 16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:background 0.15s}
+.phase-hd:hover{background:var(--bg4)}
+.phase.open .phase-hd{background:var(--bg4)}
+.phase-num{font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:600;opacity:0.2;line-height:1;flex-shrink:0;width:42px}
+.phase-meta{flex:1}
+.phase-period{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:3px}
+.phase-title{font-size:15px;font-weight:600;color:var(--text)}
+.phase-arrow{font-size:16px;color:var(--text3);transition:transform 0.2s;flex-shrink:0}
+.phase.open .phase-arrow{transform:rotate(90deg);color:var(--blue)}
+.phase-body{display:none;padding:0 16px 16px;border-top:1px solid var(--border)}
+.phase.open .phase-body{display:block}
+.phase-section{font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.06em;margin:12px 0 8px}
+.phase-item{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border)}
+.phase-item:last-child{border-bottom:none}
+.pi-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.pi-text{font-size:12px;color:var(--text2);line-height:1.6}
+.pi-text strong{color:var(--text);font-weight:500}
+
+/* ── NOW ITEMS ── */
+.now-card{background:var(--bg3);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.now-hd{padding:10px 14px;background:var(--bg4);border-bottom:1px solid var(--border);font-family:'JetBrains Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3)}
+.now-item{display:flex;gap:14px;padding:12px 14px;border-bottom:1px solid var(--border);align-items:flex-start}
+.now-item:last-child{border-bottom:none}
+.now-num{font-family:'JetBrains Mono',monospace;font-size:22px;font-weight:600;color:var(--blue);opacity:0.25;line-height:1;width:32px;flex-shrink:0}
+.now-t{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.now-d{font-size:12px;color:var(--text2);line-height:1.7}
+.now-tag{font-family:'JetBrains Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:0.06em;margin-top:6px}
+
+/* ── SCHEDULE ── */
+.sch-item{display:grid;grid-template-columns:90px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);align-items:start}
+.sch-item:last-child{border-bottom:none}
+.sch-time{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3);padding-top:2px}
+.sch-act{font-size:13px;font-weight:500;color:var(--text);margin-bottom:2px}
+.sch-sub{font-size:11px;color:var(--text2);line-height:1.5}
+.sch-item.golden{background:linear-gradient(90deg,rgba(88,166,255,0.05),transparent);border-left:2px solid var(--blue);padding-left:10px;margin-left:-10px}
+.sch-item.golden .sch-time{color:var(--blue)}
+
+/* ── GP TRACKER ── */
+.gp-item{display:grid;grid-template-columns:1fr 80px 80px 80px;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);align-items:center;font-size:12px}
+.gp-item:last-child{border-bottom:none}
+.gp-name{font-weight:500;color:var(--text)}
+.gp-loc{color:var(--text3)}
+.gp-status{text-align:center}
+.gp-date{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text3);text-align:right}
+.status-pill{display:inline-block;font-size:9px;font-family:'JetBrains Mono',monospace;padding:2px 8px;border-radius:10px;text-transform:uppercase;letter-spacing:0.04em}
+.sp-new{background:var(--blue-dim);color:var(--blue);border:1px solid var(--border-hi)}
+.sp-visited{background:var(--green-dim);color:var(--green);border:1px solid rgba(63,185,80,0.3)}
+.sp-active{background:rgba(165,160,255,0.1);color:var(--purple);border:1px solid rgba(165,160,255,0.3)}
+.sp-pending{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(210,153,34,0.3)}
+.add-btn{display:flex;align-items:center;gap:6px;padding:8px 12px;background:transparent;border:1px dashed var(--border2);border-radius:6px;color:var(--text3);font-size:12px;cursor:pointer;width:100%;transition:all 0.15s;margin-top:6px;font-family:'Inter',sans-serif}
+.add-btn:hover{border-color:var(--blue);color:var(--blue)}
+
+/* ── FINANCE ── */
+.fin-meter{margin-bottom:14px}
+.fin-label{font-size:12px;font-weight:500;color:var(--text);margin-bottom:6px;display:flex;justify-content:space-between}
+.fin-target{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace}
+.fin-bar{height:6px;background:var(--bg5);border-radius:3px;overflow:hidden}
+.fin-fill{height:100%;border-radius:3px;transition:width 0.6s}
+.fin-meta{display:flex;justify-content:space-between;margin-top:4px}
+.fin-current{font-size:11px;color:var(--text2);font-family:'JetBrains Mono',monospace}
+.fin-pct{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace}
+
+/* ── PROPERTY ── */
+.prop-card{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.prop-title{font-size:12px;font-weight:600;color:var(--text);margin-bottom:4px;display:flex;align-items:center;justify-content:space-between}
+.prop-status{font-size:9px;font-family:'JetBrains Mono',monospace;text-transform:uppercase;padding:2px 8px;border-radius:10px}
+.prop-note{font-size:11px;color:var(--text2);line-height:1.6;margin-top:4px}
+textarea.prop-input,input.prop-input{background:var(--bg4);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:'Inter',sans-serif;font-size:12px;padding:8px 10px;width:100%;outline:none;resize:none;line-height:1.6;margin-top:6px}
+textarea.prop-input:focus,input.prop-input:focus{border-color:var(--border-hi)}
+
+/* ── TAGS ── */
+.tag{display:inline-block;font-size:10px;font-family:'JetBrains Mono',monospace;padding:2px 8px;border-radius:4px;margin:2px 2px 0 0;text-transform:uppercase;letter-spacing:0.04em}
+.t-blue{background:var(--blue-dim);color:var(--blue);border:1px solid var(--border-hi)}
+.t-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(63,185,80,0.3)}
+.t-amber{background:var(--amber-dim);color:var(--amber);border:1px solid rgba(210,153,34,0.3)}
+.t-red{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,81,73,0.3)}
+.t-purple{background:var(--purple-dim);color:var(--purple);border:1px solid rgba(165,160,255,0.3)}
+.t-teal{background:var(--teal-dim);color:var(--teal);border:1px solid rgba(57,211,187,0.3)}
+
+/* ── INPUT/MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);backdrop-filter:blur(4px);z-index:500;align-items:center;justify-content:center}
+.modal-overlay.on{display:flex}
+.modal{background:var(--bg3);border:1px solid var(--border2);border-radius:12px;padding:20px;width:90%;max-width:400px}
+.modal-title{font-size:15px;font-weight:600;color:var(--text);margin-bottom:14px}
+.field{margin-bottom:12px}
+.field label{font-size:11px;color:var(--text3);font-family:'JetBrains Mono',monospace;text-transform:uppercase;letter-spacing:0.06em;display:block;margin-bottom:4px}
+.field input,.field select,.field textarea{background:var(--bg4);border:1px solid var(--border2);border-radius:6px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;padding:8px 10px;width:100%;outline:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--border-hi)}
+.field select option{background:var(--bg4)}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.btn-primary{padding:8px 18px;background:var(--blue);color:#000;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif}
+.btn-secondary{padding:8px 18px;background:transparent;color:var(--text2);border:1px solid var(--border2);border-radius:6px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:8px 16px;font-size:12px;color:var(--text);font-family:'JetBrains Mono',monospace;z-index:600;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── DIVIDER ── */
+.divider{border:none;border-top:1px solid var(--border);margin:16px 0}
+
+/* ── MOBILE ── */
+@media(max-width:768px){
+  #sidebar{position:fixed;left:0;top:0;bottom:0;z-index:300;transform:translateX(-100%);width:260px}
+  #sidebar.open{transform:translateX(0)}
+  .hamburger{display:flex}
+  #content{padding:16px}
+  .stat-grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat-grid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gp-item{grid-template-columns:1fr 70px}
+}
+@media(max-width:480px){
+  .stat-grid.g2{grid-template-columns:1fr}
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div id="shell">
+  <!-- SIDEBAR -->
+  <div id="sidebar">
+    <div id="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <div>
+          <div class="brand-name">Ram OS</div>
+          <div class="brand-sub">Dr Ram Kumar · Dharmapuri</div>
+        </div>
+      </div>
+    </div>
+    <div id="nav-list">
+      <div class="nav-group-label">Overview</div>
+      <div class="nav-item active" onclick="nav('home',this)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="nav('schedule',this)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Daily schedule
+      </div>
+      <div class="nav-group-label">Practice</div>
+      <div class="nav-item" onclick="nav('hospital',this)">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><line x1="12" y1="22" x2="12" y2="12"/><path d="M9 12h6M12 9v6"/></svg>
+        Hospital tracker
+      </div>
+      <div class="nav-item" onclick="nav('gp',this)">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+        GP network
+        <span class="nav-badge" id="gp-count">0</span>
+      </div>
+      <div class="nav-item" onclick="nav('donnow',this)">
+        <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+        Do now
+      </div>
+      <div class="nav-group-label">Financial</div>
+      <div class="nav-item" onclick="nav('finance',this)">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+        Finance
+      </div>
+      <div class="nav-item" onclick="nav('property',this)">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg>
+        Property & land
+      </div>
+      <div class="nav-group-label">Long-term</div>
+      <div class="nav-item" onclick="nav('roadmap',this)">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        10-yr roadmap
+      </div>
+      <div class="nav-item" onclick="nav('checkin',this)">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        Weekly check-in
+      </div>
+    </div>
+    <div id="sidebar-footer">
+      <div class="sync-row">
+        <span class="sync-label" id="sync-label">Not synced</span>
+        <button class="sync-btn" onclick="syncData()">Sync ↑</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+    <div id="topbar">
+      <div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="hamburger" onclick="toggleSidebar()" id="hamburger">
+            <span></span><span></span><span></span>
+          </div>
+          <div>
+            <div class="topbar-title" id="topbar-title">Dashboard</div>
+            <div class="topbar-meta" id="topbar-date"></div>
+          </div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="pill pill-green" id="phase-pill">Phase 1</div>
+        <div class="pill pill-blue" onclick="syncData()">☁ Sync</div>
+      </div>
+    </div>
+
+    <div id="content">
+
+      <!-- ═══ DASHBOARD ═══ -->
+      <div id="view-home" class="view active">
+        <div class="page-title">Good <span id="greeting">morning</span>, Ram.</div>
+        <div class="page-sub" id="dash-date">Loading...</div>
+
+        <div class="sec-label">Practice — current baseline</div>
+        <div class="stat-grid g4">
+          <div class="stat">
+            <div class="stat-val" style="color:var(--blue)" id="s-opd">871</div>
+            <div class="stat-lbl">Monthly census</div>
+            <div class="stat-trend up">↑ Growing YoY</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" style="color:var(--green)" id="s-own">10</div>
+            <div class="stat-lbl">Own cases/month</div>
+            <div class="stat-trend flat">Target: 18 by Dec</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" style="color:var(--amber)" id="s-other">70</div>
+            <div class="stat-lbl">Other hosp cases</div>
+            <div class="stat-trend flat">Exit: Aug 2027</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" style="color:var(--purple)" id="s-gp">0</div>
+            <div class="stat-lbl">GP relationships</div>
+            <div class="stat-trend flat">Target: 10 by May</div>
+          </div>
+        </div>
+
+        <div class="sec-label">Financial — this month</div>
+        <div class="stat-grid g3">
+          <div class="stat">
+            <div class="stat-val" style="color:var(--blue)">₹7L</div>
+            <div class="stat-lbl">Net own/month</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" style="color:var(--green)">₹3L</div>
+            <div class="stat-lbl">Other hosp income</div>
+          </div>
+          <div class="stat">
+            <div class="stat-val" style="color:var(--amber)" id="s-corpus">₹0</div>
+            <div class="stat-lbl">Corpus saved</div>
+          </div>
+        </div>
+
+        <div class="sec-label">Weekly check-in — this week</div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+            <div class="card-title">Ram's 8 items</div>
+            <div id="dash-score" style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--blue)">–/8</div>
+          </div>
+          <div class="prog-track"><div class="prog-fill" id="dash-prog" style="width:0%;background:var(--blue)"></div></div>
+        </div>
+
+        <div class="sec-label">Next priority action</div>
+        <div class="card hi-blue">
+          <div class="card-title">Fix kids' bedtime — tonight</div>
+          <div class="card-body">Ragav 8:30 PM. Thanvi 9 PM. This creates the 9 PM couple window with Raji. Start tonight — 7 nights to reset the body clock.</div>
+          <div style="margin-top:8px"><span class="tag t-blue">Tonight</span><span class="tag t-teal">Family</span></div>
+        </div>
+
+        <div class="sec-label">Phase 1 progress — Mar to Dec 2026</div>
+        <div class="card">
+          <div class="prog-row">
+            <div class="prog-label"><span class="prog-name">Own cases/month</span><span class="prog-val" id="p-cases">10 / 20</span></div>
+            <div class="prog-track"><div class="prog-fill" id="pb-cases" style="width:50%;background:var(--blue)"></div></div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-label"><span class="prog-name">GP relationships</span><span class="prog-val" id="p-gp">0 / 10</span></div>
+            <div class="prog-track"><div class="prog-fill" id="pb-gp" style="width:0%;background:var(--green)"></div></div>
+          </div>
+          <div class="prog-row">
+            <div class="prog-label"><span class="prog-name">Corpus saved</span><span class="prog-val" id="p-corpus">₹0 / ₹24L</span></div>
+            <div class="prog-track"><div class="prog-fill" id="pb-corpus" style="width:0%;background:var(--amber)"></div></div>
+          </div>
+          <div class="prog-row" style="margin-bottom:0">
+            <div class="prog-label"><span class="prog-name">IP admissions/month</span><span class="prog-val" id="p-ip">– / 25</span></div>
+            <div class="prog-track"><div class="prog-fill" id="pb-ip" style="width:0%;background:var(--purple)"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SCHEDULE ═══ -->
+      <div id="view-schedule" class="view">
+        <div class="page-title">Daily schedule</div>
+        <div class="page-sub">5:30 am – 9:45 pm · weekday structure</div>
+
+        <div class="sec-label">Morning — before the hospital</div>
+        <div class="card">
+          <div class="sch-item"><div class="sch-time">5:30 am</div><div><div class="sch-act">Personal window</div><div class="sch-sub">Exercise or walk 20 min. Day review 10 min. Only guaranteed personal time on weekdays. Protect it.</div></div></div>
+          <div class="sch-item"><div class="sch-time">6:00 am</div><div><div class="sch-act">Children wake + prep</div><div class="sch-sub">Ragav: outdoor run first. Thanvi: 30 min reading. Both pack their own bags. You assist Ragav, observe Thanvi.</div></div></div>
+          <div class="sch-item golden"><div class="sch-time">6:45 am</div><div><div class="sch-act">Family breakfast — Golden Window 1</div><div class="sch-sub">All 4. No phones. One conversation topic. Your presence here is the anchor for the whole family day. Non-negotiable.</div></div></div>
+          <div class="sch-item"><div class="sch-time">7:45 am</div><div><div class="sch-act">School departure</div><div class="sch-sub">Thanvi: van at 8:15am. Ram drops Ragav by bike at 9:15am. Ask him one question on the ride — this 10 min is gold.</div></div></div>
+        </div>
+
+        <div class="sec-label">Working day</div>
+        <div class="card">
+          <div class="sch-item"><div class="sch-time">9:00 am</div><div><div class="sch-act">Own hospital — morning OPD</div><div class="sch-sub">Your primary practice. Full presence. Every patient interaction is a referral opportunity. Census target: 40/day by Dec 2026.</div></div></div>
+          <div class="sch-item"><div class="sch-time">1:00 pm</div><div><div class="sch-act">Lunch + brief rest</div><div class="sch-sub">Non-negotiable. A surgeon who skips lunch operates at degraded performance. 30 min minimum.</div></div></div>
+          <div class="sch-item"><div class="sch-time">2:00 pm</div><div><div class="sch-act">Own hospital — afternoon OPD + IP rounds</div><div class="sch-sub">IP patient visits, post-op reviews, surgeries at own hospital. Associate doctor onboarding will cover afternoon OPD once hired.</div></div></div>
+          <div class="sch-item"><div class="sch-time">7:00 pm</div><div><div class="sch-act">Other hospital — evening surgeries</div><div class="sch-sub">7–9pm surgical list. This income funds the corpus. Exit trigger: own hospital cases hit 25+/month consistently for 3 months.</div></div></div>
+        </div>
+
+        <div class="sec-label">Evening — family windows</div>
+        <div class="card">
+          <div class="sch-item golden"><div class="sch-time">9:00 pm</div><div><div class="sch-act">Home — Ram + Raji couple window</div><div class="sch-sub">Both kids asleep. 45 minutes together — not hospital planning, not children's schedules. Real connection. This window is the marriage. Only exists if Ragav sleeps by 8:30.</div></div></div>
+          <div class="sch-item"><div class="sch-time">9:45 pm</div><div><div class="sch-act">Wind-down + sleep by 10:30</div><div class="sch-sub">Surgeon's discipline: 10:30pm sleep. You operate at 100% or you don't operate. Non-negotiable.</div></div></div>
+        </div>
+
+        <div class="sec-label">Sunday — full family day</div>
+        <div class="card">
+          <div class="sch-item"><div class="sch-time">6:00 am</div><div><div class="sch-act">Personal morning</div><div class="sch-sub">Exercise, reading, week planning. Before the family wakes. Mental reset for the week ahead.</div></div></div>
+          <div class="sch-item golden"><div class="sch-time">7:00 am</div><div><div class="sch-act">Extended family breakfast</div><div class="sch-sub">No rush. Longer conversation. Ram asks each child one open question. The pace of Sunday breakfast sets the week's emotional tone.</div></div></div>
+          <div class="sch-item"><div class="sch-time">9:00 am</div><div><div class="sch-act">Family outing — you lead</div><div class="sch-sub">Market, farm, park, construction site. Thanvi negotiates. Ragav counts. Dharmapuri is the classroom. Rotate who plans it — Thanvi leads every 3rd Sunday.</div></div></div>
+          <div class="sch-item"><div class="sch-time">2:00 pm</div><div><div class="sch-act">Big build/creative project with children</div><div class="sch-sub">Ram involved. Ragav: LEGO/water/cardboard. Thanvi: craft or Minecraft — you ask design questions. Your presence in these 2 hours is irreplaceable.</div></div></div>
+          <div class="sch-item golden"><div class="sch-time">4:00 pm</div><div><div class="sch-act">Ram + Raji planning hour</div><div class="sch-sub">Weekly review: children + hospital + finances. One change only per week. Hospital week reviewed calmly here — not reactively during the week.</div></div></div>
+          <div class="sch-item golden"><div class="sch-time">7:00 pm</div><div><div class="sch-act">Family debrief — Thanvi leads</div><div class="sch-sub">All 4. One win, one challenge, one goal each. Thanvi facilitates from Month 2. Ragav shares one sentence. You model honest self-reflection.</div></div></div>
+        </div>
+      </div>
+
+      <!-- ═══ HOSPITAL TRACKER ═══ -->
+      <div id="view-hospital" class="view">
+        <div class="page-title">Hospital tracker</div>
+        <div class="page-sub">Own hospital · Other hospital · Monthly census</div>
+
+        <div class="sec-label">Update this month's numbers</div>
+        <div class="card">
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+            <div class="field"><label>Monthly census (OPD)</label><input type="number" id="inp-census" placeholder="e.g. 871" class="prop-input" oninput="saveHosp()"></div>
+            <div class="field"><label>Own surgical cases</label><input type="number" id="inp-own" placeholder="e.g. 10" class="prop-input" oninput="saveHosp()"></div>
+            <div class="field"><label>IP admissions/month</label><input type="number" id="inp-ip" placeholder="e.g. 8" class="prop-input" oninput="saveHosp()"></div>
+            <div class="field"><label>Other hosp cases</label><input type="number" id="inp-other" placeholder="e.g. 70" class="prop-input" oninput="saveHosp()"></div>
+          </div>
+          <button class="btn-primary" style="margin-top:8px;width:100%" onclick="saveHosp();toast('Numbers saved')">Save numbers</button>
+        </div>
+
+        <div class="sec-label">Phase 1 targets — Dec 2026</div>
+        <div class="card">
+          <table class="tbl">
+            <thead><tr><th>Metric</th><th>Now</th><th>Target</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Daily OP patients</td><td id="t-opd">–</td><td>40/day</td><td><span class="status-pill sp-pending">In progress</span></td></tr>
+              <tr><td>IP admissions</td><td id="t-ip">–</td><td>22–25/mo</td><td><span class="status-pill sp-pending">In progress</span></td></tr>
+              <tr><td>Own surgical cases</td><td id="t-own">10</td><td>18–20/mo</td><td><span class="status-pill sp-pending">In progress</span></td></tr>
+              <tr><td>Senior nurse hired</td><td>No</td><td>April 2026</td><td><span class="status-pill sp-new">Not started</span></td></tr>
+              <tr><td>GP relationships</td><td id="t-gp">0</td><td>10 by May</td><td><span class="status-pill sp-new">Not started</span></td></tr>
+              <tr><td>Insurance empanelled</td><td>No</td><td>2 companies</td><td><span class="status-pill sp-new">Not started</span></td></tr>
+              <tr><td>Ganga credential displayed</td><td>No</td><td>This week</td><td><span class="status-pill sp-new">Not started</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="sec-label">10 problems — status</div>
+        <div class="card">
+          <table class="tbl">
+            <thead><tr><th>#</th><th>Problem</th><th>Fix</th></tr></thead>
+            <tbody>
+              <tr><td>01</td><td>Perception gap</td><td>Ganga credential display + GP network</td></tr>
+              <tr><td>02</td><td>No stretcher lift</td><td>Plan by Q2 2026</td></tr>
+              <tr><td>03</td><td>Only 5 IP beds</td><td>Expand to 8–10 by 2027</td></tr>
+              <tr><td>04</td><td>No senior nurse</td><td>Hire by end April 2026</td></tr>
+              <tr><td>05</td><td>No GP network</td><td>10 visits by end May 2026</td></tr>
+              <tr><td>06</td><td>Ambulance exclusion</td><td>Penetrate via GP relationships</td></tr>
+              <tr><td>07</td><td>Insurance outsourced</td><td>2 empanellments by June 2026</td></tr>
+              <tr><td>08</td><td>Ram absent afternoons</td><td>Associate doctor hire in 2027</td></tr>
+              <tr><td>09</td><td>Property uncertainty</td><td>Talk to father — April 2026</td></tr>
+              <tr><td>10</td><td>Exit timeline unclear</td><td>Trigger: own cases 25+/month</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══ GP NETWORK ═══ -->
+      <div id="view-gp" class="view">
+        <div class="page-title">GP referral network</div>
+        <div class="page-sub">Target: 10 active relationships by end of May 2026</div>
+
+        <div class="stat-grid g3" style="margin-bottom:16px">
+          <div class="stat"><div class="stat-val" style="color:var(--blue)" id="gp-total">0</div><div class="stat-lbl">Total GPs listed</div></div>
+          <div class="stat"><div class="stat-val" style="color:var(--green)" id="gp-visited">0</div><div class="stat-lbl">Visited</div></div>
+          <div class="stat"><div class="stat-val" style="color:var(--purple)" id="gp-active">0</div><div class="stat-lbl">Actively referring</div></div>
+        </div>
+
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:12px 14px;background:var(--bg4);border-bottom:1px solid var(--border);display:grid;grid-template-columns:1fr 80px 80px 80px;gap:10px">
+            <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em">Doctor / Clinic</div>
+            <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;text-align:center">Status</div>
+            <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;text-align:center">Referrals</div>
+            <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;text-align:right">Last visit</div>
+          </div>
+          <div id="gp-list"></div>
+          <div style="padding:10px 14px;border-top:1px solid var(--border)">
+            <button class="add-btn" onclick="showGPModal()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add GP / PHC doctor
+            </button>
+          </div>
+        </div>
+
+        <div class="sec-label">The visit script</div>
+        <div class="card hi-blue">
+          <div class="card-title">What to say when you walk in</div>
+          <div class="card-body">"I'm Dr Ram Kumar — orthopaedic surgeon at [your hospital name], Ganga-trained trauma surgeon, empanelled under government schemes. For any fracture, trauma, or joint problem your patients need referred, I'm available 24 hours. No kickbacks — just good surgical care and I'll send them back to you with a full report." Leave your card. That's it. One visit, 5 minutes.</div>
+        </div>
+      </div>
+
+      <!-- ═══ DO NOW ═══ -->
+      <div id="view-donnow" class="view">
+        <div class="page-title">Do now</div>
+        <div class="page-sub">In order · One at a time · No paralysis</div>
+
+        <div class="card hi-blue" style="margin-bottom:16px">
+          <div class="card-body">Antidote to overwhelm: a numbered list. Complete item 1 fully before starting item 2. Each is one call, one visit, or one conversation — not a project.</div>
+        </div>
+
+        <div class="now-card">
+          <div class="now-hd">This week</div>
+          <div class="now-item"><div class="now-num">1</div><div><div class="now-t">Fix kids' bedtime — tonight</div><div class="now-d">Ragav 8:30 PM. Thanvi 9 PM. Creates the 9 PM couple window with Raji. 7 nights to reset the body clock. Start tonight.</div><div class="now-tag" style="color:var(--blue)">⬤ Tonight · Family</div></div></div>
+          <div class="now-item"><div class="now-num">2</div><div><div class="now-t">Open corpus savings account</div><div class="now-d">Separate account from your main. Label it "New Hospital Fund." Transfer ₹2L this month. The separation changes your psychology around that money immediately.</div><div class="now-tag" style="color:var(--blue)">⬤ This week · Finance</div></div></div>
+          <div class="now-item"><div class="now-num">3</div><div><div class="now-t">Write your exit date — privately</div><div class="now-d">Phone notes only. "I leave the other hospital by August 2027." Tell no one. Just commit internally. Ambiguity about the exit costs you more energy than the exit itself will.</div><div class="now-tag" style="color:var(--blue)">⬤ This week · Practice</div></div></div>
+          <div class="now-item"><div class="now-num">4</div><div><div class="now-t">Display Ganga Hospital credential</div><div class="now-d">Hospital board, prescription pad, consultation room wall. ₹500 and 30 minutes. GPs who matter know exactly what Ganga means.</div><div class="now-tag" style="color:var(--blue)">⬤ This week · Visibility</div></div></div>
+        </div>
+
+        <div class="now-card">
+          <div class="now-hd">April 2026</div>
+          <div class="now-item"><div class="now-num">5</div><div><div class="now-t">Interview for senior staff nurse</div><div class="now-d">Most urgent clinical hire. One good senior nurse anchors your entire ward's reputation. Interview minimum 3 candidates. Hire by end of April. Post in Salem nursing colleges if local pool is thin.</div><div class="now-tag" style="color:var(--green)">⬤ April · Practice</div></div></div>
+          <div class="now-item"><div class="now-num">6</div><div><div class="now-t">Property conversation with father</div><div class="now-d">Calm. Private. "Appa, I need to understand the plan for this property to plan my future." Verbal first, lawyer next. Stop carrying the anxiety of not knowing for another month.</div><div class="now-tag" style="color:var(--green)">⬤ April · Property</div></div></div>
+          <div class="now-item"><div class="now-num">7</div><div><div class="now-t">List 15 GPs and PHC doctors</div><div class="now-d">Just the list this month. Names, location, contact number. Taluk level around Dharmapuri. You personally visit 10 of them in May. Use the GP tracker in this app.</div><div class="now-tag" style="color:var(--green)">⬤ April · Referral network</div></div></div>
+          <div class="now-item"><div class="now-num">8</div><div><div class="now-t">Step up all SIPs by 10%</div><div class="now-d">April = new financial year. Every SIP — yours and Raji's — goes up 10% from this month. Set it on auto-debit. Do this every April for 10 years without exception.</div><div class="now-tag" style="color:var(--green)">⬤ April 1 · Finance</div></div></div>
+        </div>
+
+        <div class="now-card">
+          <div class="now-hd">By end of May 2026</div>
+          <div class="now-item"><div class="now-num">9</div><div><div class="now-t">Personally visit 10 GPs / PHC doctors</div><div class="now-d">You. Your vehicle. Between cases. "I'm Ram — Ganga-trained trauma surgeon, govt scheme empanelled. Here's my number." 10 visits. No kickbacks. No medical rep. Just you showing up.</div><div class="now-tag" style="color:var(--amber)">⬤ May · GP network</div></div></div>
+          <div class="now-item"><div class="now-num">10</div><div><div class="now-t">Initiate private insurance empanelment</div><div class="now-d">Stop outsourcing. Contact 2 insurers your patients commonly hold. Start the process even if completion takes 60 days. Revenue and patient ownership both come back in-house.</div><div class="now-tag" style="color:var(--amber)">⬤ End of May · Practice</div></div></div>
+          <div class="now-item"><div class="now-num">11</div><div><div class="now-t">Scout 2–3 land parcels — don't buy yet</div><div class="now-d">Outskirts of Dharmapuri. Hospital-suitable location. Note price and road access. Zero commitment this year — just awareness. The surgeon who knows his options is never caught off guard.</div><div class="now-tag" style="color:var(--amber)">⬤ May · Long-term</div></div></div>
+        </div>
+      </div>
+
+      <!-- ═══ FINANCE ═══ -->
+      <div id="view-finance" class="view">
+        <div class="page-title">Financial dashboard</div>
+        <div class="page-sub">Corpus · SIPs · Net worth · Targets</div>
+
+        <div class="sec-label">Update figures</div>
+        <div class="card">
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px">
+            <div class="field"><label>Corpus saved (₹L)</label><input type="number" id="inp-corpus" placeholder="e.g. 2" class="prop-input" oninput="saveFinance()"></div>
+            <div class="field"><label>Monthly SIP total (₹)</label><input type="number" id="inp-sip" placeholder="e.g. 50000" class="prop-input" oninput="saveFinance()"></div>
+            <div class="field"><label>Estimated net worth (₹Cr)</label><input type="number" id="inp-networth" step="0.1" placeholder="e.g. 1.5" class="prop-input" oninput="saveFinance()"></div>
+            <div class="field"><label>Kids education fund (₹L)</label><input type="number" id="inp-edufd" placeholder="e.g. 5" class="prop-input" oninput="saveFinance()"></div>
+          </div>
+        </div>
+
+        <div class="sec-label">Corpus — new hospital fund</div>
+        <div class="card">
+          <div class="fin-meter">
+            <div class="fin-label">Year 1 target: ₹24L by Dec 2026 <span class="fin-target">₹2L/month × 12</span></div>
+            <div class="fin-bar"><div class="fin-fill" id="corpus-bar" style="width:0%;background:var(--blue)"></div></div>
+            <div class="fin-meta"><span class="fin-current" id="corpus-current">₹0L saved</span><span class="fin-pct" id="corpus-pct">0% of target</span></div>
+          </div>
+          <div class="fin-meter">
+            <div class="fin-label">Year 2 target: ₹1.2–1.5Cr by Dec 2027</div>
+            <div class="fin-bar"><div class="fin-fill" style="width:0%;background:var(--green)"></div></div>
+            <div class="fin-meta"><span class="fin-current">Starts after Year 1</span><span class="fin-pct">On track</span></div>
+          </div>
+        </div>
+
+        <div class="sec-label">Financial milestones — 10-year targets</div>
+        <div class="card">
+          <table class="tbl">
+            <thead><tr><th>Year</th><th>Corpus</th><th>Net worth</th><th>SIP</th></tr></thead>
+            <tbody>
+              <tr><td>2026 (Y1)</td><td>₹20–24L</td><td>–</td><td>+10% from Apr</td></tr>
+              <tr><td>2027 (Y2)</td><td>₹1.2–1.5Cr</td><td>₹3–4Cr</td><td>+10% from Apr</td></tr>
+              <tr><td>2028 (Y3)</td><td>₹2.2–2.8Cr</td><td>₹6–7Cr</td><td>+10% from Apr</td></tr>
+              <tr><td>2029 (Y4)</td><td>₹1.5–2Cr*</td><td>₹8–9Cr</td><td>+10% from Apr</td></tr>
+              <tr><td>2030 (Y5)</td><td>Building</td><td>–</td><td>+10% from Apr</td></tr>
+              <tr><td>2035 (Y10)</td><td>–</td><td>₹10Cr+</td><td>Passive income</td></tr>
+            </tbody>
+          </table>
+          <div style="font-size:11px;color:var(--text3);margin-top:8px;font-family:'JetBrains Mono',monospace">* After land purchase in 2029</div>
+        </div>
+
+        <div class="sec-label">Insurance — non-negotiable</div>
+        <div class="card hi-amber">
+          <div class="card-title">Term insurance — get this done in April</div>
+          <div class="card-body">Ram: ₹2Cr term cover. Raji: ₹1Cr term cover. Both done before end of April 2026. You are a surgeon. Your income is your family's only asset. If you don't have term insurance yet, this is the single most important financial action of the year — more important than the corpus.</div>
+          <div style="margin-top:8px"><span class="tag t-amber">Ram: ₹2Cr</span><span class="tag t-amber">Raji: ₹1Cr</span><span class="tag t-red">April deadline</span></div>
+        </div>
+
+        <div class="sec-label">Kids education fund</div>
+        <div class="card">
+          <div class="card-body">₹20,000/month per child from 2027 onwards. Thanvi needs ₹80–90L by age 18 (2035). Ragav needs ₹80–90L by age 18 (2039). Start building dedicated mutual fund SIPs from April 2027 once corpus is running. Do not mix with personal investments.</div>
+          <div style="margin-top:8px"><span class="tag t-blue">Thanvi: ₹20K/mo from 2027</span><span class="tag t-teal">Ragav: ₹20K/mo from 2027</span></div>
+        </div>
+      </div>
+
+      <!-- ═══ PROPERTY ═══ -->
+      <div id="view-property" class="view">
+        <div class="page-title">Property & land</div>
+        <div class="page-sub">Current hospital · Father's property · Future land</div>
+
+        <div class="prop-card">
+          <div class="prop-title">Current hospital building <span class="prop-status" style="background:var(--amber-dim);color:var(--amber);border:1px solid rgba(210,153,34,0.3)">Unresolved</span></div>
+          <div class="prop-note">Verbal ownership promise from father. No legal documentation. This is the single most important property action of 2026. Without legal clarity, no bank will give you a loan for the new hospital build. Talk to father in April. Get a lawyer involved before June.</div>
+          <textarea class="prop-input" id="prop-hospital" rows="3" placeholder="Notes on conversation with father..." oninput="saveProp()"></textarea>
+        </div>
+
+        <div class="prop-card">
+          <div class="prop-title">Land scouting — future hospital <span class="prop-status" style="background:var(--blue-dim);color:var(--blue);border:1px solid var(--border-hi)">Awareness phase</span></div>
+          <div class="prop-note">Target: identify 2–3 land parcels on outskirts of Dharmapuri by end of May 2026. Hospital-suitable — road access, minimum 5,000–8,000 sqft, not too far from town. Zero commitment now. Purchase in 2029 (Phase 4). Record your findings below.</div>
+          <textarea class="prop-input" id="prop-land" rows="4" placeholder="Plot 1: Location, size, approx price, access&#10;Plot 2:&#10;Plot 3:" oninput="saveProp()"></textarea>
+        </div>
+
+        <div class="prop-card">
+          <div class="prop-title">New hospital specs <span class="prop-status" style="background:var(--purple-dim);color:var(--purple);border:1px solid rgba(165,160,255,0.3)">Planning</span></div>
+          <div class="prop-note">Target build: 20-bed hospital, 2 OTs, 5-bed ICU, separate OBG wing for Raji, scan, lab, pharmacy, parking. Budget: ₹7–10Cr (corpus + ₹3–4Cr bank loan). Architect commission: 2029. Construction start: 2030. Commission: 2031–32.</div>
+          <textarea class="prop-input" id="prop-newhosp" rows="3" placeholder="Your notes, requirements, architect contacts..." oninput="saveProp()"></textarea>
+        </div>
+
+        <div class="sec-label">Key property dates</div>
+        <div class="card">
+          <table class="tbl">
+            <thead><tr><th>Action</th><th>Deadline</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Talk to father about property</td><td>April 2026</td><td><span class="status-pill sp-new">Not done</span></td></tr>
+              <tr><td>Lawyer review of property status</td><td>June 2026</td><td><span class="status-pill sp-new">Not done</span></td></tr>
+              <tr><td>Legal documentation complete</td><td>Dec 2026</td><td><span class="status-pill sp-new">Not done</span></td></tr>
+              <tr><td>Land scouting (2–3 parcels noted)</td><td>May 2026</td><td><span class="status-pill sp-new">Not done</span></td></tr>
+              <tr><td>Land purchase</td><td>2029</td><td><span class="status-pill sp-pending">Future</span></td></tr>
+              <tr><td>Architect commissioned</td><td>2029</td><td><span class="status-pill sp-pending">Future</span></td></tr>
+              <tr><td>Construction begins</td><td>2030</td><td><span class="status-pill sp-pending">Future</span></td></tr>
+              <tr><td>New hospital opens</td><td>2031–32</td><td><span class="status-pill sp-pending">Future</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══ ROADMAP ═══ -->
+      <div id="view-roadmap" class="view">
+        <div class="page-title">10-year roadmap</div>
+        <div class="page-sub">You are in Phase 1 now · Tap each phase to expand</div>
+
+        <div class="card hi-blue" style="margin-bottom:16px">
+          <div class="card-body">Baseline: ₹7L net/month own, ₹3L other hospital, 10 surgical cases, 871 census. This roadmap is built from your actual numbers. Every target is achievable from exactly where you stand today.</div>
+        </div>
+
+        <div class="phase open" onclick="togglePhase(this)">
+          <div class="phase-hd"><div class="phase-num" style="color:var(--blue)">1</div><div class="phase-meta"><div class="phase-period" style="color:var(--blue)">Mar 2026 – Dec 2026</div><div class="phase-title">Consolidate & Activate</div><div style="margin-top:4px"><span class="tag t-blue">Referral network</span><span class="tag t-green">Hire nurse</span><span class="tag t-amber">Corpus starts</span></div></div><div class="phase-arrow">›</div></div>
+          <div class="phase-body">
+            <div class="phase-section" style="color:var(--blue)">Practice targets</div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--blue)"></div><div class="pi-text"><strong>Daily OP:</strong> cross 40 patients by Dec 2026</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--blue)"></div><div class="pi-text"><strong>IP admissions:</strong> 22–25/month by December</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--blue)"></div><div class="pi-text"><strong>Own surgical cases:</strong> 18–20/month</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--blue)"></div><div class="pi-text"><strong>Senior nurse hired and settled</strong> — April 2026</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--blue)"></div><div class="pi-text"><strong>10 GP/PHC relationships</strong> initiated by May</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--blue)"></div><div class="pi-text"><strong>Private insurance:</strong> 2 companies empanelled</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--blue)"></div><div class="pi-text"><strong>Ganga credential</strong> displayed on all materials</div></div>
+            <div class="phase-section" style="color:var(--amber)">Finance & property</div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Corpus account open.</strong> ₹2L/month transferred</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Corpus by Dec 2026:</strong> ₹20–24L saved</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Term insurance</strong> — Ram ₹2Cr, Raji ₹1Cr</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>All SIPs +10%</strong> from April. Auto-debit.</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Property conversation</strong> with father — verbal + lawyer</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>2–3 land parcels identified</strong> (awareness only)</div></div>
+          </div>
+        </div>
+
+        <div class="phase" onclick="togglePhase(this)">
+          <div class="phase-hd"><div class="phase-num" style="color:var(--green)">2</div><div class="phase-meta"><div class="phase-period" style="color:var(--green)">2027</div><div class="phase-title">Grow & Reduce Dependency</div><div style="margin-top:4px"><span class="tag t-green">Exit 4 days/wk</span><span class="tag t-blue">Corpus ₹1.5Cr</span><span class="tag t-amber">Property legal</span></div></div><div class="phase-arrow">›</div></div>
+          <div class="phase-body">
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>Reduce other hospital to 4 days/week</strong></div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>IP admissions:</strong> 28–30/month</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>Own surgical cases:</strong> 25–28/month</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>Census</strong> crossing 1,200/month</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>ESI/factory empanelment</strong> — 1 tie-up minimum</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>Corpus:</strong> ₹1.2–1.5Cr · <strong>Net worth:</strong> ₹3–4Cr</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>Property legally formalised</strong> with father</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>Kids education funds:</strong> ₹20K/month each</div></div>
+          </div>
+        </div>
+
+        <div class="phase" onclick="togglePhase(this)">
+          <div class="phase-hd"><div class="phase-num" style="color:var(--blue)">3</div><div class="phase-meta"><div class="phase-period" style="color:var(--blue)">2028</div><div class="phase-title">Stretch & Prepare</div><div style="margin-top:4px"><span class="tag t-blue">Exit imminent</span><span class="tag t-amber">Corpus ₹2.5Cr</span><span class="tag t-green">Land shortlisted</span></div></div><div class="phase-arrow">›</div></div>
+          <div class="phase-body">
+            <div class="phase-item"><div class="pi-dot" style="background:var(--blue)"></div><div class="pi-text"><strong>Other hospital:</strong> 2–3 days/week or elective only</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--blue)"></div><div class="pi-text"><strong>Own hospital is now primary</strong> surgical centre</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--blue)"></div><div class="pi-text"><strong>IP:</strong> 35–40/month · <strong>Surgical:</strong> 35/month</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Corpus:</strong> ₹2.2–2.8Cr · <strong>Net worth:</strong> ₹6–7Cr</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Land:</strong> 2–3 plots shortlisted, not purchased</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Bank relationship:</strong> informal loan conversations begun</div></div>
+          </div>
+        </div>
+
+        <div class="phase" onclick="togglePhase(this)">
+          <div class="phase-hd"><div class="phase-num" style="color:var(--red)">4</div><div class="phase-meta"><div class="phase-period" style="color:var(--red)">2029</div><div class="phase-title">Land & Planning</div><div style="margin-top:4px"><span class="tag t-red">Buy land</span><span class="tag t-blue">Architect</span><span class="tag t-green">Shovel-ready</span></div></div><div class="phase-arrow">›</div></div>
+          <div class="phase-body">
+            <div class="phase-item"><div class="pi-dot" style="background:var(--red)"></div><div class="pi-text"><strong>Buy the land</strong> — Year 4's defining action</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--red)"></div><div class="pi-text"><strong>Commission architect.</strong> Ortho OT + OBG wing plan.</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--red)"></div><div class="pi-text"><strong>Building plan approved</strong> by municipal authorities</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--red)"></div><div class="pi-text"><strong>Exit other hospital</strong> fully this year or early 2030</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Corpus after land:</strong> ₹1.5–2Cr · <strong>Net worth:</strong> ₹8–9Cr</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Kids education funds:</strong> ₹80–90L each</div></div>
+          </div>
+        </div>
+
+        <div class="phase" onclick="togglePhase(this)">
+          <div class="phase-hd"><div class="phase-num" style="color:var(--amber)">5</div><div class="phase-meta"><div class="phase-period" style="color:var(--amber)">2030</div><div class="phase-title">Build</div><div style="margin-top:4px"><span class="tag t-amber">Construction</span><span class="tag t-blue">₹3–4Cr loan</span></div></div><div class="phase-arrow">›</div></div>
+          <div class="phase-body">
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Construction begins:</strong> corpus + ₹3–4Cr bank loan</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>5-year track record</strong> makes you bankable (SIDBI / nationalised bank)</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Target:</strong> shell + first floor complete by year end</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Budget: ₹7–10Cr total</strong> — OTs ₹80L–1Cr · ICU ₹50–70L · Ward ₹30–40L · Equipment ₹40–60L · Licenses ₹30–40L</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Current hospital</strong> continues as satellite OP under junior doctor</div></div>
+          </div>
+        </div>
+
+        <div class="phase" onclick="togglePhase(this)">
+          <div class="phase-hd"><div class="phase-num" style="color:var(--purple)">6</div><div class="phase-meta"><div class="phase-period" style="color:var(--purple)">2031–2032</div><div class="phase-title">Commission New Hospital</div><div style="margin-top:4px"><span class="tag t-purple">Raji joins OBG</span><span class="tag t-green">Exited other hosp</span></div></div><div class="phase-arrow">›</div></div>
+          <div class="phase-body">
+            <div class="phase-item"><div class="pi-dot" style="background:var(--purple)"></div><div class="pi-text"><strong>Fit out, equip, license, open</strong> new hospital</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--purple)"></div><div class="pi-text"><strong>Raji joins as OBG HOD</strong> — proper facility, her infertility practice fully equipped</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--purple)"></div><div class="pi-text"><strong>Ram operates primarily</strong> from new hospital. Fully exited from other.</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--purple)"></div><div class="pi-text"><strong>Thanvi:</strong> 15 — preparing for competitive streams. Sees parents at peak of career.</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--purple)"></div><div class="pi-text"><strong>Ragav:</strong> 11 — sport + academics both tracking strong</div></div>
+          </div>
+        </div>
+
+        <div class="phase" onclick="togglePhase(this)">
+          <div class="phase-hd"><div class="phase-num" style="color:var(--text)">10</div><div class="phase-meta"><div class="phase-period" style="color:var(--text2)">2035</div><div class="phase-title">The 10-Year Picture</div><div style="margin-top:4px"><span class="tag t-green">20-bed hospital</span><span class="tag t-blue">₹10Cr net worth</span></div></div><div class="phase-arrow">›</div></div>
+          <div class="phase-body">
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>Purpose-built 20-bed</strong> trauma + OBG hospital, Dharmapuri</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>2 OTs · 5-bed ICU · Scan · Lab · Pharmacy · Parking</strong></div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>50–60 surgical cases/month</strong> at your own institution</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>Ram: Director.</strong> Hired surgical staff for routine cases. You do complex.</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>Raji: HOD OBG.</strong> Independent infertility practice. Leading specialist in TN.</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--green)"></div><div class="pi-text"><strong>Net worth: ₹10Cr+.</strong> Passive income covers lifestyle.</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--amber)"></div><div class="pi-text"><strong>Thanvi: 18</strong> — fully prepared for her chosen path. Remarkable human.</div></div>
+            <div class="phase-item"><div class="pi-dot" style="background:var(--teal)"></div><div class="pi-text"><strong>Ragav: 14</strong> — physically confident, spatially gifted, academically solid. His path clear.</div></div>
+            <div style="margin-top:12px;padding:10px 12px;background:var(--blue-glow);border:1px solid var(--border-hi);border-radius:6px;font-size:12px;color:var(--text2);line-height:1.7"><strong style="color:var(--text)">This is achievable from where you stand today.</strong> The one variable is financial discipline in Years 1–3 and consistent execution of the GP referral network this quarter.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ CHECK-IN ═══ -->
+      <div id="view-checkin" class="view">
+        <div class="page-title">Weekly check-in</div>
+        <div class="page-sub" id="checkin-week">Week of —</div>
+
+        <div class="card hi-blue" style="margin-bottom:14px">
+          <div class="card-body"><strong>20 minutes. Sunday night. After kids sleep.</strong> Every week. This habit, maintained for 10 years, compounds into the entire roadmap.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px">Ram's 8 commitments this week</div>
+          <div id="ram-checks">
+            <div class="chk-item"><label><input type="checkbox" data-idx="0"> <span class="chk-text">Workout 4 of 5 weekdays at 5:30 AM</span></label></div>
+            <div class="chk-item"><label><input type="checkbox" data-idx="1"> <span class="chk-text">Family breakfast — no phone — every weekday</span></label></div>
+            <div class="chk-item"><label><input type="checkbox" data-idx="2"> <span class="chk-text">Ragav's school drop — made the bike ride count (one question)</span></label></div>
+            <div class="chk-item"><label><input type="checkbox" data-idx="3"> <span class="chk-text">Arrived home — greeted kids before checking phone</span></label></div>
+            <div class="chk-item"><label><input type="checkbox" data-idx="4"> <span class="chk-text">45 min with Raji every night — real conversation, not planning</span></label></div>
+            <div class="chk-item"><label><input type="checkbox" data-idx="5"> <span class="chk-text">Corpus transfer done this month</span></label></div>
+            <div class="chk-item"><label><input type="checkbox" data-idx="6"> <span class="chk-text">Sunday: dedicated time with both kids — no work calls</span></label></div>
+            <div class="chk-item"><label><input type="checkbox" data-idx="7"> <span class="chk-text">Reviewed roadmap — am I on track this week?</span></label></div>
+          </div>
+          <div class="chk-score" id="chk-score">Score: 0 / 8</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:10px">Practice this week</div>
+          <div class="chk-item"><label><input type="checkbox" data-idx="8"> <span class="chk-text">Advanced at least one item from Do Now list</span></label></div>
+          <div class="chk-item"><label><input type="checkbox" data-idx="9"> <span class="chk-text">Any GP/PHC visit or follow-up this week</span></label></div>
+          <div class="chk-item"><label><input type="checkbox" data-idx="10"> <span class="chk-text">Corpus transfer done this month</span></label></div>
+          <div class="chk-item"><label><input type="checkbox" data-idx="11"> <span class="chk-text">Hospital numbers updated in this app</span></label></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title" style="margin-bottom:12px">4 questions</div>
+          <div class="field"><label>01 — What worked this week?</label><textarea id="q1" rows="2" placeholder="Practice, family, couple — what went well?"></textarea></div>
+          <div class="field"><label>02 — What fell short?</label><textarea id="q2" rows="2" placeholder="No blame. Just honest."></textarea></div>
+          <div class="field"><label>03 — One change next week</label><textarea id="q3" rows="2" placeholder="Small. Specific. Doable."></textarea></div>
+          <div class="field"><label>04 — Am I on the roadmap?</label><textarea id="q4" rows="2" placeholder="Which phase? On track, behind, or ahead?"></textarea></div>
+        </div>
+
+        <button class="btn-primary" style="width:100%;padding:12px" onclick="saveCheckin()">Save this week's check-in</button>
+
+        <div class="sec-label">History</div>
+        <div id="checkin-history">
+          <div class="card" style="text-align:center;color:var(--text3);font-size:12px;font-family:'JetBrains Mono',monospace">No check-ins saved yet.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- GP MODAL -->
+<div class="modal-overlay" id="gp-modal" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="modal">
+    <div class="modal-title">Add GP / PHC doctor</div>
+    <div class="field"><label>Doctor name & clinic</label><input type="text" id="gp-name" placeholder="Dr. Name — Clinic name"></div>
+    <div class="field"><label>Location / area</label><input type="text" id="gp-loc" placeholder="e.g. Pappireddipatti PHC"></div>
+    <div class="field"><label>Phone</label><input type="tel" id="gp-phone" placeholder="Mobile number"></div>
+    <div class="field"><label>Status</label>
+      <select id="gp-status">
+        <option value="new">Listed — not visited yet</option>
+        <option value="visited">Visited</option>
+        <option value="active">Actively referring</option>
+        <option value="pending">Follow-up pending</option>
+      </select>
+    </div>
+    <div class="field"><label>Referrals received</label><input type="number" id="gp-refs" placeholder="0" value="0"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="document.getElementById('gp-modal').classList.remove('on')">Cancel</button>
+      <button class="btn-primary" onclick="addGP()">Add doctor</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'ram_os_v1';
+let DATA = {
+  hosp: { census:871, own:10, ip:0, other:70 },
+  finance: { corpus:0, sip:0, networth:0, edufd:0 },
+  gps: [],
+  prop: { hospital:'', land:'', newhosp:'' },
+  checkins: [],
+  settings: { apiKey:'', binId:'' }
+};
+
+function load() {
+  const s = localStorage.getItem(STORAGE_KEY);
+  if (s) { try { DATA = {...DATA, ...JSON.parse(s)}; } catch(e){} }
+}
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA)); }
+
+function toast(msg, dur=2200) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+function getWeekKey(d) {
+  const dt = new Date(d), day = dt.getDay();
+  const diff = dt.getDate() - day + (day===0?-6:1);
+  return new Date(dt.setDate(diff)).toISOString().slice(0,10);
+}
+function fmtWeek(wk) {
+  return new Date(wk+'T12:00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+
+// ── NAVIGATION ──────────────────────────────────────────────────────────────
+function nav(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-'+id).classList.add('active');
+  btn.classList.add('active');
+  const titles = { home:'Dashboard', schedule:'Daily schedule', hospital:'Hospital tracker', gp:'GP network', donnow:'Do now', finance:'Finance', property:'Property & land', roadmap:'10-yr roadmap', checkin:'Weekly check-in' };
+  document.getElementById('topbar-title').textContent = titles[id] || id;
+  if (document.getElementById('sidebar').classList.contains('open')) toggleSidebar();
+  if (id === 'home') updateDash();
+  if (id === 'gp') renderGPs();
+  if (id === 'finance') restoreFinance();
+  if (id === 'hospital') restoreHosp();
+  if (id === 'property') restoreProp();
+  if (id === 'checkin') initCheckin();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ── HOSPITAL ─────────────────────────────────────────────────────────────────
+function saveHosp() {
+  DATA.hosp.census = parseInt(document.getElementById('inp-census').value) || 871;
+  DATA.hosp.own = parseInt(document.getElementById('inp-own').value) || 10;
+  DATA.hosp.ip = parseInt(document.getElementById('inp-ip').value) || 0;
+  DATA.hosp.other = parseInt(document.getElementById('inp-other').value) || 70;
+  save(); updateDash();
+}
+function restoreHosp() {
+  document.getElementById('inp-census').value = DATA.hosp.census || '';
+  document.getElementById('inp-own').value = DATA.hosp.own || '';
+  document.getElementById('inp-ip').value = DATA.hosp.ip || '';
+  document.getElementById('inp-other').value = DATA.hosp.other || '';
+  const tgp = document.getElementById('t-gp'); if(tgp) tgp.textContent = DATA.gps.length;
+  const tipv = document.getElementById('t-ip'); if(tipv) tipv.textContent = (DATA.hosp.ip||'–') + '/mo';
+  const town = document.getElementById('t-own'); if(town) town.textContent = (DATA.hosp.own||10) + '/mo';
+  const topd = document.getElementById('t-opd'); if(topd) topd.textContent = (DATA.hosp.census||871) + '/mo';
+}
+
+// ── FINANCE ──────────────────────────────────────────────────────────────────
+function saveFinance() {
+  DATA.finance.corpus = parseFloat(document.getElementById('inp-corpus').value) || 0;
+  DATA.finance.sip = parseFloat(document.getElementById('inp-sip').value) || 0;
+  DATA.finance.networth = parseFloat(document.getElementById('inp-networth').value) || 0;
+  DATA.finance.edufd = parseFloat(document.getElementById('inp-edufd').value) || 0;
+  save(); updateDash();
+}
+function restoreFinance() {
+  if (DATA.finance.corpus) document.getElementById('inp-corpus').value = DATA.finance.corpus;
+  if (DATA.finance.sip) document.getElementById('inp-sip').value = DATA.finance.sip;
+  if (DATA.finance.networth) document.getElementById('inp-networth').value = DATA.finance.networth;
+  if (DATA.finance.edufd) document.getElementById('inp-edufd').value = DATA.finance.edufd;
+  const pct = Math.min(100, Math.round(DATA.finance.corpus / 24 * 100));
+  const bar = document.getElementById('corpus-bar'); if(bar) bar.style.width = pct + '%';
+  const cc = document.getElementById('corpus-current'); if(cc) cc.textContent = '₹' + (DATA.finance.corpus||0) + 'L saved';
+  const cp = document.getElementById('corpus-pct'); if(cp) cp.textContent = pct + '% of ₹24L target';
+}
+
+// ── PROPERTY ─────────────────────────────────────────────────────────────────
+function saveProp() {
+  DATA.prop.hospital = document.getElementById('prop-hospital').value;
+  DATA.prop.land = document.getElementById('prop-land').value;
+  DATA.prop.newhosp = document.getElementById('prop-newhosp').value;
+  save();
+}
+function restoreProp() {
+  document.getElementById('prop-hospital').value = DATA.prop.hospital || '';
+  document.getElementById('prop-land').value = DATA.prop.land || '';
+  document.getElementById('prop-newhosp').value = DATA.prop.newhosp || '';
+}
+
+// ── GP NETWORK ───────────────────────────────────────────────────────────────
+function showGPModal() { document.getElementById('gp-modal').classList.add('on'); }
+function addGP() {
+  const name = document.getElementById('gp-name').value.trim();
+  if (!name) { toast('Enter a name'); return; }
+  DATA.gps.push({
+    name, loc: document.getElementById('gp-loc').value.trim(),
+    phone: document.getElementById('gp-phone').value.trim(),
+    status: document.getElementById('gp-status').value,
+    refs: parseInt(document.getElementById('gp-refs').value)||0,
+    date: new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'})
+  });
+  save(); renderGPs();
+  document.getElementById('gp-modal').classList.remove('on');
+  ['gp-name','gp-loc','gp-phone','gp-refs'].forEach(id => document.getElementById(id).value='');
+  document.getElementById('gp-status').value='new';
+  toast('GP added');
+}
+function renderGPs() {
+  const list = document.getElementById('gp-list');
+  if (!list) return;
+  const statusMap = { new:'sp-new', visited:'sp-visited', active:'sp-active', pending:'sp-pending' };
+  const statusLabel = { new:'Listed', visited:'Visited', active:'Referring', pending:'Follow-up' };
+  if (!DATA.gps.length) { list.innerHTML = '<div style="padding:16px 14px;font-size:12px;color:var(--text3);font-family:\'JetBrains Mono\',monospace;text-align:center">No GPs added yet. Add your first GP above.</div>'; }
+  else {
+    list.innerHTML = DATA.gps.map((gp,i) => `
+      <div class="gp-item">
+        <div><div class="gp-name">${gp.name}</div><div class="gp-loc">${gp.loc||'—'} ${gp.phone?'· '+gp.phone:''}</div></div>
+        <div class="gp-status"><span class="status-pill ${statusMap[gp.status]||'sp-new'}">${statusLabel[gp.status]||'Listed'}</span></div>
+        <div style="text-align:center;font-family:'JetBrains Mono',monospace;font-size:13px;color:${gp.refs>0?'var(--green)':'var(--text3)'}">${gp.refs}</div>
+        <div class="gp-date">${gp.date||'—'}</div>
+      </div>`).join('');
+  }
+  const total = DATA.gps.length;
+  const visited = DATA.gps.filter(g=>g.status==='visited'||g.status==='active').length;
+  const active = DATA.gps.filter(g=>g.status==='active').length;
+  const countEl = document.getElementById('gp-count'); if(countEl) countEl.textContent = total;
+  const gtt = document.getElementById('gp-total'); if(gtt) gtt.textContent = total;
+  const gtv = document.getElementById('gp-visited'); if(gtv) gtv.textContent = visited;
+  const gta = document.getElementById('gp-active'); if(gta) gta.textContent = active;
+  updateDash();
+}
+
+// ── DASHBOARD ────────────────────────────────────────────────────────────────
+function updateDash() {
+  const d = DATA;
+  const so = document.getElementById('s-opd'); if(so) so.textContent = d.hosp.census||871;
+  const sown = document.getElementById('s-own'); if(sown) sown.textContent = d.hosp.own||10;
+  const soth = document.getElementById('s-other'); if(soth) soth.textContent = d.hosp.other||70;
+  const sgp = document.getElementById('s-gp'); if(sgp) sgp.textContent = d.gps.length;
+  const sc = document.getElementById('s-corpus'); if(sc) sc.textContent = '₹'+(d.finance.corpus||0)+'L';
+
+  const ownPct = Math.min(100,Math.round((d.hosp.own||10)/20*100));
+  const gpPct = Math.min(100,Math.round(d.gps.length/10*100));
+  const corpusPct = Math.min(100,Math.round((d.finance.corpus||0)/24*100));
+  const ipPct = Math.min(100,Math.round((d.hosp.ip||0)/25*100));
+
+  const pbc = document.getElementById('pb-cases'); if(pbc) pbc.style.width=ownPct+'%';
+  const pbg = document.getElementById('pb-gp'); if(pbg) pbg.style.width=gpPct+'%';
+  const pbcor = document.getElementById('pb-corpus'); if(pbcor) pbcor.style.width=corpusPct+'%';
+  const pbip = document.getElementById('pb-ip'); if(pbip) pbip.style.width=ipPct+'%';
+
+  const pc = document.getElementById('p-cases'); if(pc) pc.textContent=(d.hosp.own||10)+' / 20';
+  const pg = document.getElementById('p-gp'); if(pg) pg.textContent=d.gps.length+' / 10';
+  const pcor = document.getElementById('p-corpus'); if(pcor) pcor.textContent='₹'+(d.finance.corpus||0)+'L / ₹24L';
+  const pip = document.getElementById('p-ip'); if(pip) pip.textContent=(d.hosp.ip||'–')+' / 25';
+
+  // Week score
+  const wk = getWeekKey(new Date());
+  const ci = d.checkins.find(c=>c.week===wk);
+  const n = ci ? (ci.checks||[]).filter(Boolean).length : 0;
+  const dsc = document.getElementById('dash-score'); if(dsc) dsc.textContent = (n||'–')+'/8';
+  const dp = document.getElementById('dash-prog'); if(dp) dp.style.width=Math.round(n/8*100)+'%';
+}
+
+// ── CHECK-IN ─────────────────────────────────────────────────────────────────
+function initCheckin() {
+  const wk = getWeekKey(new Date());
+  document.getElementById('checkin-week').textContent = 'Week of '+fmtWeek(wk);
+  const ci = DATA.checkins.find(c=>c.week===wk);
+  if (ci) {
+    (ci.checks||[]).forEach((v,i) => { const el = document.querySelector(`input[data-idx="${i}"]`); if(el) el.checked=v; });
+    ['q1','q2','q3','q4'].forEach(k => { const el=document.getElementById(k); if(el&&ci[k]) el.value=ci[k]; });
+    updateCheckScore();
+  }
+  renderCheckinHistory();
+}
+function updateCheckScore() {
+  const boxes = document.querySelectorAll('#view-checkin input[type=checkbox][data-idx]');
+  let n=0; boxes.forEach(b=>{ if(parseInt(b.dataset.idx)<8 && b.checked) n++; });
+  const label = n===8?'✓ Perfect week':n>=6?'— Strong week':n>=4?'— Getting there':'— Keep going';
+  const sc = document.getElementById('chk-score'); if(sc) sc.textContent = `Score: ${n} / 8  ${label}`;
+  const navBadge = document.getElementById('gp-count');
+}
+function saveCheckin() {
+  const wk = getWeekKey(new Date());
+  const checks = Array.from(document.querySelectorAll('#view-checkin input[type=checkbox][data-idx]')).map(b=>b.checked);
+  const entry = { week:wk, checks, q1:document.getElementById('q1').value, q2:document.getElementById('q2').value, q3:document.getElementById('q3').value, q4:document.getElementById('q4').value, savedAt:new Date().toISOString() };
+  const idx = DATA.checkins.findIndex(c=>c.week===wk);
+  if (idx>=0) DATA.checkins[idx]=entry; else DATA.checkins.unshift(entry);
+  save(); updateDash(); renderCheckinHistory(); toast('✓ Check-in saved');
+  if (DATA.settings.apiKey && DATA.settings.binId) syncData();
+}
+function renderCheckinHistory() {
+  const el = document.getElementById('checkin-history'); if(!el) return;
+  if (!DATA.checkins.length) return;
+  el.innerHTML = DATA.checkins.map(c => {
+    const n = (c.checks||[]).slice(0,8).filter(Boolean).length;
+    const pct = Math.round(n/8*100);
+    return `<div class="card" style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text3)">Week of ${fmtWeek(c.week)}</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:13px;color:${pct>=75?'var(--green)':pct>=50?'var(--blue)':'var(--amber)'}">${n}/8</div>
+      </div>
+      <div class="prog-track" style="margin-top:8px"><div class="prog-fill" style="width:${pct}%;background:${pct>=75?'var(--green)':pct>=50?'var(--blue)':'var(--amber)'}"></div></div>
+      ${c.q3?`<div style="font-size:11px;color:var(--text3);margin-top:8px;font-style:italic;font-family:'JetBrains Mono',monospace">Change: "${c.q3.slice(0,70)}${c.q3.length>70?'…':''}"</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── SYNC ─────────────────────────────────────────────────────────────────────
+async function syncData() {
+  const sl = document.getElementById('sync-label');
+  if (sl) sl.textContent = 'Syncing...';
+  const { apiKey, binId } = DATA.settings;
+  if (!apiKey) { if(sl) sl.textContent = 'No API key'; return; }
+  try {
+    if (!binId) {
+      const res = await fetch('https://api.jsonbin.io/v3/b', { method:'POST', headers:{'Content-Type':'application/json','X-Master-Key':apiKey,'X-Bin-Name':'RamOS'}, body:JSON.stringify({ramos:DATA}) });
+      const json = await res.json();
+      if (json.metadata?.id) { DATA.settings.binId=json.metadata.id; save(); if(sl) sl.textContent='Synced ✓'; toast('✓ JSONBin created'); }
+    } else {
+      await fetch(`https://api.jsonbin.io/v3/b/${binId}`, { method:'PUT', headers:{'Content-Type':'application/json','X-Master-Key':apiKey}, body:JSON.stringify({ramos:DATA}) });
+      if(sl) sl.textContent='Synced ✓'; toast('✓ Synced');
+    }
+  } catch(e) { if(sl) sl.textContent='Sync failed'; toast('⚠ Sync failed — saved locally'); }
+}
+
+// ── PHASES ───────────────────────────────────────────────────────────────────
+function togglePhase(el) { el.classList.toggle('open'); }
+
+// ── LISTENERS ────────────────────────────────────────────────────────────────
+document.addEventListener('change', e => { if(e.target.matches('#view-checkin input[type=checkbox]')) updateCheckScore(); });
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+function init() {
+  load();
+  const h = new Date().getHours();
+  const greet = h<12?'morning':h<17?'afternoon':'evening';
+  const gEl = document.getElementById('greeting'); if(gEl) gEl.textContent=greet;
+  const ds = new Date().toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const dd = document.getElementById('dash-date'); if(dd) dd.textContent=ds;
+  const td = document.getElementById('topbar-date'); if(td) td.textContent=ds;
+  updateDash();
+  renderGPs();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+  // Settings: expose a simple way to set API key
+  window.setAPIKey = (key, binId) => {
+    DATA.settings.apiKey = key;
+    if (binId) DATA.settings.binId = binId;
+    save(); toast('API key saved');
+  };
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
